@@ -100,18 +100,51 @@
     }
 
     .app-header {
-      padding: 8px 10px;
-      background: var(--cosmic);
-      border-bottom: 1px solid var(--hairline);
-      font-size: 12px;
-      font-weight: 700;
-      letter-spacing: 1px;
-      color: var(--cyan);
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      padding-right: 26px;
-    }
+          display: none !important;
+        }
+    
+        html, body {
+          margin: 0 !important;
+          padding: 0 !important;
+          gap: 0 !important;
+        }
+    
+        #viewport {
+          margin: 0 !important;
+          padding: 0 !important;
+          border: 0 !important;
+          border-radius: 0 !important;
+          width: 100% !important;
+          max-width: none !important;
+        }
+    
+        #viewport .app-view {
+          margin: 0 !important;
+          padding: 0 !important;
+          border: 0 !important;
+          border-radius: 0 !important;
+          width: 100% !important;
+          height: 100% !important;
+        }
+    
+        #viewport .app-body {
+          margin: 0 !important;
+          padding: 0 !important;
+          border: 0 !important;
+          border-radius: 0 !important;
+          width: 100% !important;
+        }
+    
+        #noteArea, .calc-wrap, .clk-wrap, .sys-list {
+          width: 100% !important;
+          max-width: none !important;
+          border-radius: 0 !important;
+          margin: 0 !important;
+        }
+    
+        #noteArea {
+          border: 0 !important;
+        }
 
     .app-body {
       flex: 1;
@@ -629,7 +662,7 @@
         <span id="repoTitle">REPO // MODULE</span>
         <span id="repoBadge" style="font-size:10px;padding:2px 6px;border:1px solid var(--emerald);color:var(--emerald);">LIVE</span>
       </div>
-      <div class="app-body" id="repoBody" style="padding:12px;display:flex;flex-direction:column;gap:10px;"></div>
+      <div class="app-body" id="repoBody" style="padding:0;display:flex;flex-direction:column;gap:10px;"></div>
     </section>
 
     <!-- EYE VISIBILITY MANAGER OVERLAY -->
