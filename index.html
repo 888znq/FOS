@@ -138,8 +138,9 @@
     .vault-row.ok .v-key, .vault-row.ok .v-val, .vault-row.ok .v-status { color: var(--emerald); }
     .vault-row.bad .v-key, .vault-row.bad .v-val, .vault-row.bad .v-status { color: var(--crimson); }
 
+    /* Hidden SIM/Vault input bar */
     .vault-add {
-      display: flex;
+      display: none;
       gap: 6px;
       padding: 8px;
       background: var(--void);
@@ -298,7 +299,6 @@
       padding: 4px 8px;
       background: #0D0E14;
     }
-    .log-ts { color: var(--amber); margin-right: 6px; }
 
     /* ===== EYE VISIBILITY MANAGER OVERLAY ===== */
     #eyeOverlay {
@@ -377,22 +377,36 @@
       flex-shrink: 0;
     }
 
-    /* Row 1: App Switcher Bar + Eye Button */
+    /* Row 1: Scrollable Real + Fake App Bar + Eye Button */
     #appBarRow {
       display: flex;
       align-items: center;
       gap: 6px;
     }
 
-    #appStrip {
+    #appTrack {
       flex: 1;
+      min-width: 0;
       display: flex;
+      align-items: center;
       gap: 6px;
       overflow-x: auto;
       scrollbar-width: none;
     }
-    #appStrip::-webkit-scrollbar {
+    #appTrack::-webkit-scrollbar {
       display: none;
+    }
+
+    #appStrip {
+      flex: 0 0 auto;
+      display: flex;
+      gap: 6px;
+    }
+
+    #fakeStrip {
+      flex: 1 0 auto;
+      display: flex;
+      gap: 6px;
     }
 
     .app-btn {
@@ -417,6 +431,17 @@
       background: var(--purple);
       color: var(--void);
       border-color: var(--hairline);
+    }
+
+    #fakeStrip .fake-btn {
+      flex: 1 0 52px;
+      opacity: 0.88;
+    }
+    #fakeStrip .fake-btn:active,
+    #fakeStrip .fake-btn.fake-ping {
+      background: var(--cosmic);
+      color: var(--cyan);
+      border-color: var(--cyan);
     }
 
     #eyeBtn {
@@ -571,9 +596,25 @@
 
   <!-- ===== UNIVERSAL BOTTOM DOCK ===== -->
   <footer id="dock">
-    <!-- Row 1: Scrollable App Bar + Functional Eye Button -->
+    <!-- Row 1: Scrollable Real + Fake Buttons + Functional Eye Button -->
     <div id="appBarRow">
-      <div id="appStrip"></div>
+      <div id="appTrack">
+        <div id="appStrip"></div>
+        <div id="fakeStrip">
+          <button type="button" class="app-btn fake-btn" data-fake="PTT">PTT</button>
+          <button type="button" class="app-btn fake-btn" data-fake="THI">THI</button>
+          <button type="button" class="app-btn fake-btn" data-fake="Q">Q</button>
+          <button type="button" class="app-btn fake-btn" data-fake="FFT">FFT</button>
+          <button type="button" class="app-btn fake-btn" data-fake="RTN">RTN</button>
+          <button type="button" class="app-btn fake-btn" data-fake="TNL">TNL</button>
+          <button type="button" class="app-btn fake-btn" data-fake="FFM">FFM</button>
+          <button type="button" class="app-btn fake-btn" data-fake="MIP">MIP</button>
+          <button type="button" class="app-btn fake-btn" data-fake="CAM">CAM</button>
+          <button type="button" class="app-btn fake-btn" data-fake="MAP">MAP</button>
+          <button type="button" class="app-btn fake-btn" data-fake="NET">NET</button>
+          <button type="button" class="app-btn fake-btn" data-fake="TERM">TERM</button>
+        </div>
+      </div>
       <button id="eyeBtn" title="Hide / Unhide Apps">
         <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
           <path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7S1 12 1 12z"/>
@@ -623,9 +664,9 @@
       function loadState() {
         try {
           const raw = localStorage.getItem(STORAGE_KEY);
-          return raw ? { ...defaultState, ...JSON.parse(raw) } : structuredClone(defaultState);
+          return raw ? { ...JSON.parse(JSON.stringify(defaultState)), ...JSON.parse(raw) } : JSON.parse(JSON.stringify(defaultState));
         } catch {
-          return structuredClone(defaultState);
+          return JSON.parse(JSON.stringify(defaultState));
         }
       }
 
@@ -648,6 +689,7 @@
 
       /* ===== APP SWITCHING & EYE VISIBILITY ===== */
       const appStrip = document.getElementById('appStrip');
+      const fakeStrip = document.getElementById('fakeStrip');
       const eyeOverlay = document.getElementById('eyeOverlay');
       const eyeBtn = document.getElementById('eyeBtn');
       const eyeGrid = document.getElementById('eyeGrid');
@@ -719,6 +761,14 @@
         if (btn) openApp(btn.dataset.open);
       });
 
+      fakeStrip.addEventListener('click', e => {
+        const btn = e.target.closest('.fake-btn');
+        if (!btn) return;
+        fakeStrip.querySelectorAll('.fake-btn').forEach(b => b.classList.remove('fake-ping'));
+        btn.classList.add('fake-ping');
+        showToast(`${btn.dataset.fake} // PLACEHOLDER`);
+      });
+
       eyeBtn.addEventListener('click', () => {
         const open = eyeOverlay.classList.toggle('open');
         eyeBtn.classList.toggle('active', open);
@@ -729,4 +779,218 @@
         eyeBtn.classList.remove('active');
       });
 
-  
+      document.getElementById('eyeShowAll').addEventListener('click', () => {
+        state.hiddenApps = [];
+        renderDock();
+        showToast('ALL APPS RESTORED');
+      });
+
+      eyeGrid.addEventListener('click', e => {
+        const row = e.target.closest('[data-toggle]');
+        if (row) toggleAppVisibility(row.dataset.toggle);
+      });
+
+      /* ===== APP 1: OFF VAULT ===== */
+      const vaultList = document.getElementById('vaultList');
+      function renderVault() {
+        vaultList.innerHTML = state.vault.map((item, i) => `
+          <div class="vault-row ${item.ok ? 'ok' : 'bad'}">
+            <div class="v-key">${esc(item.k)}</div>
+            <div class="v-status" data-vidx="${i}" title="Toggle status">${item.ok ? '✓' : '✕'}</div>
+            <div class="v-val">${esc(item.v)}</div>
+          </div>
+        `).join('');
+      }
+
+      vaultList.addEventListener('click', e => {
+        const st = e.target.closest('[data-vidx]');
+        if (!st) return;
+        const i = Number(st.dataset.vidx);
+        state.vault[i].ok = !state.vault[i].ok;
+        saveState();
+        renderVault();
+      });
+
+      document.getElementById('vAddBtn').addEventListener('click', () => {
+        const k = document.getElementById('vKeyIn').value.trim();
+        const v = document.getElementById('vValIn').value.trim();
+        if (!k) return;
+        state.vault.push({ k, v: v || '---', ok: Boolean(v) });
+        document.getElementById('vKeyIn').value = '';
+        document.getElementById('vValIn').value = '';
+        saveState();
+        renderVault();
+      });
+
+      /* ===== APP 2: NOTE ===== */
+      const noteArea = document.getElementById('noteArea');
+      noteArea.value = state.note;
+      noteArea.addEventListener('input', () => {
+        state.note = noteArea.value;
+        saveState();
+      });
+
+      /* ===== APP 3: CALC ===== */
+      const calcDisplay = document.getElementById('calcDisplay');
+      const calcKeys = ['7','8','9','/','4','5','6','*','1','2','3','-','C','0','.','+','(',')','←','='];
+      let calcExpr = '';
+
+      document.getElementById('calcGrid').innerHTML = calcKeys.map(k => {
+        const cls = k === '=' ? 'eq' : k === 'C' ? 'clr' : '/+-*()←'.includes(k) ? 'op' : '';
+        return `<button class="calc-btn ${cls}" data-ck="${k}">${k}</button>`;
+      }).join('');
+
+      function evalCalc(expr) {
+        if (!/^[0-9+\-*/().\s%]+$/.test(expr)) return 'ERR';
+        try {
+          const out = Function(`"use strict"; return (${expr})`)();
+          return Number.isFinite(out) ? String(out) : 'ERR';
+        } catch {
+          return 'ERR';
+        }
+      }
+
+      document.getElementById('calcGrid').addEventListener('click', e => {
+        const btn = e.target.closest('[data-ck]');
+        if (!btn) return;
+        const k = btn.dataset.ck;
+        if (k === 'C') calcExpr = '';
+        else if (k === '←') calcExpr = calcExpr.slice(0, -1);
+        else if (k === '=') calcExpr = evalCalc(calcExpr);
+        else calcExpr += k;
+        calcDisplay.textContent = calcExpr || '0';
+      });
+
+      /* ===== APP 4: CLK + STOPWATCH ===== */
+      function tickClock() {
+        const now = new Date();
+        document.getElementById('clockTime').textContent = now.toTimeString().slice(0, 8);
+        document.getElementById('clockDate').textContent = now.toDateString().toUpperCase();
+      }
+      tickClock();
+      setInterval(tickClock, 1000);
+
+      let swRunning = false, swMs = 0, swInt = null;
+      const swVal = document.getElementById('swVal');
+      const swToggle = document.getElementById('swToggle');
+
+      function fmtSw(ms) {
+        const m = String(Math.floor(ms / 60000)).padStart(2, '0');
+        const s = String(Math.floor((ms % 60000) / 1000)).padStart(2, '0');
+        const d = Math.floor((ms % 1000) / 100);
+        return `${m}:${s}.${d}`;
+      }
+
+      swToggle.addEventListener('click', () => {
+        swRunning = !swRunning;
+        swToggle.textContent = swRunning ? 'PAUSE' : 'START';
+        if (swRunning) {
+          swInt = setInterval(() => { swMs += 100; swVal.textContent = fmtSw(swMs); }, 100);
+        } else {
+          clearInterval(swInt);
+        }
+      });
+
+      document.getElementById('swReset').addEventListener('click', () => {
+        swRunning = false;
+        clearInterval(swInt);
+        swMs = 0;
+        swVal.textContent = '00:00.0';
+        swToggle.textContent = 'START';
+      });
+
+      /* ===== APP 6: LOG ===== */
+      const logList = document.getElementById('logList');
+      function addLog(msg) {
+        const ts = new Date().toTimeString().slice(0, 8);
+        state.logs.unshift(`[${ts}] ${msg}`);
+        if (state.logs.length > 50) state.logs.pop();
+        saveState();
+        renderLogs();
+      }
+      function renderLogs() {
+        logList.innerHTML = state.logs.map(l => `<div class="log-item">${esc(l)}</div>`).join('');
+      }
+
+      /* ===== UNIVERSAL PROMPT DISPATCHER ===== */
+      const promptInput = document.getElementById('promptInput');
+      const goBtn = document.getElementById('goBtn');
+
+      function dispatchPrompt() {
+        const raw = promptInput.value.trim();
+        if (!raw) return;
+        promptInput.value = '';
+        addLog(`(${state.activeApp}) > ${raw}`);
+
+        const parts = raw.split(/\s+/);
+        const cmd = parts[0].toLowerCase();
+        const arg = (parts[1] || '').toUpperCase();
+
+        if (cmd === 'open' && openApp(arg)) {
+          showToast(`OPENED ${arg}`);
+          return;
+        }
+        if (cmd === 'hide' && APPS.some(a => a.id === arg)) {
+          if (!state.hiddenApps.includes(arg)) toggleAppVisibility(arg);
+          showToast(`HIDDEN ${arg}`);
+          return;
+        }
+        if (cmd === 'show') {
+          if (arg === 'ALL') {
+            state.hiddenApps = [];
+            renderDock();
+            showToast('ALL APPS SHOWN');
+            return;
+          }
+          if (APPS.some(a => a.id === arg)) {
+            state.hiddenApps = state.hiddenApps.filter(x => x !== arg);
+            renderDock();
+            showToast(`SHOWN ${arg}`);
+            return;
+          }
+        }
+        if (cmd === 'eye') {
+          eyeBtn.click();
+          return;
+        }
+
+        if (state.activeApp === 'OFF' && raw.includes(':')) {
+          const [k, ...rest] = raw.split(':');
+          const v = rest.join(':').trim();
+          state.vault.push({ k: k.trim(), v: v || '---', ok: Boolean(v) });
+          saveState();
+          renderVault();
+          showToast(`ADDED: ${k.trim()}`);
+          return;
+        }
+        if (state.activeApp === 'NOTE') {
+          state.note += (state.note.endsWith('\n') || !state.note ? '' : '\n') + raw + '\n';
+          noteArea.value = state.note;
+          saveState();
+          showToast('APPENDED TO NOTE');
+          return;
+        }
+        if (state.activeApp === 'CALC') {
+          const res = evalCalc(raw);
+          calcExpr = res;
+          calcDisplay.textContent = res;
+          showToast(`RESULT: ${res}`);
+          return;
+        }
+
+        showToast(`DISPATCHED -> ${state.activeApp}`);
+      }
+
+      goBtn.addEventListener('click', dispatchPrompt);
+      promptInput.addEventListener('keydown', e => {
+        if (e.key === 'Enter') dispatchPrompt();
+      });
+
+      /* ===== INIT ===== */
+      renderVault();
+      renderLogs();
+      renderDock();
+    })();
+  </script>
+</body>
+</html>
