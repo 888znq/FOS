@@ -672,7 +672,7 @@
           v.classList.toggle('active', v.dataset.app === state.activeApp);
         });
 
-        document.getElementById('sysVisCount').textContent = `${vis.length} /${APPS.length}`;
+        document.getElementById('sysVisCount').textContent = `${vis.length} / ${APPS.length}`;
         renderEyeGrid();
         saveState();
       }
@@ -729,4 +729,4 @@
         eyeBtn.classList.remove('active');
       });
 
-   
+  
