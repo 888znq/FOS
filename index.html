@@ -586,13 +586,22 @@
       <div class="eye-head">
         <span>EYE // DOCK APP VISIBILITY</span>
         <div class="eye-actions">
-          <button id="eyeShowAll">SHOW ALL</button>
-          <button id="eyeClose">DONE</button>
-        </div>
-      </div>
-      <div id="eyeGrid"></div>
-    </div>
-  </main>
+                  <button id="eyeShowAll">SHOW ALL</button>
+                  <button id="eyeClose">DONE</button>
+                </div>
+              </div>
+              <div id="eyeGrid"></div>
+            </div>
+        
+            <!-- DYNAMIC REPO STAGE VIEW -->
+            <section class="app-view" id="repoView" data-app="__REPO__">
+              <div class="app-header" id="repoHeader">
+                <span id="repoTitle">REPO // MODULE</span>
+                <span id="repoBadge" style="font-size:10px;padding:2px 6px;border:1px solid var(--emerald);color:var(--emerald);">LIVE</span>
+              </div>
+              <div class="app-body" id="repoBody" style="padding:12px;display:flex;flex-direction:column;gap:10px;"></div>
+            </section>
+          </main>
 
   <!-- ===== UNIVERSAL BOTTOM DOCK ===== -->
   <footer id="dock">
@@ -675,10 +684,124 @@
       }
 
       function esc(str) {
-        return String(str).replace(/[&<>"']/g, c => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[c]));
-      }
-
-      let toastTimer;
+              return String(str).replace(/[&<>"']/g, c => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[c]));
+            }
+      
+            var REPO_META = {
+              PTT:  { title: 'PTT // PUSH-TO-TALK',    badge: 'WEBRTC',  color: '#00FF85', rows: [['CHANNEL', 'MAIN-CH01'], ['CODEC', 'OPUS 48kHz'], ['LATENCY', '18 ms'], ['TRIGGER', 'VOL-DOWN ARMED']] },
+              THI:  { title: 'THIRD_EYE // BLUEPRINT', badge: 'WATCH',   color: '#00F5D4', rows: [['SPINE', 'FIREBASE SSE'], ['TOPOLOGY', '13 APPS + 2 SPINES'], ['EDGES', '36 LIVE LINKS'], ['PROBE', 'HTTP 200 OK']] },
+              Q:    { title: 'Q // VOICE ENGINE',      badge: '0-PULL',  color: '#A855F7', rows: [['RUNTIME', 'ANDROID 16 / A11Y'], ['BRIDGE', 'SHIZUKU ACTIVE'], ['PATCH MODE', 'HARDCORE ONE-SHOT'], ['RAM CACHE', 'HYDRATED']] },
+              FFT:  { title: 'FFTBOT // TICK ENGINE',  badge: 'STREAM',  color: '#F59E0B', rows: [['FEED', 'DERIV WS LIVE'], ['SIGNAL SORT', 'C1 -> C2 DESC'], ['RENDER HOST', 'ONLINE /ping'], ['STRATEGY', 'STREAK SCAN']] },
+              RTN:  { title: 'RTN // ROUTINE OS',      badge: 'DAILY',   color: '#00FF85', rows: [['PROTOCOL', 'MONK MODE'], ['FOCUS BLOCK', 'ACTIVE'], ['POSTURE', 'DESK UPRIGHT'], ['NEXT TASK', 'DEEP WORK']] },
+              TNL:  { title: 'TNL // TUNNEL MESH',     badge: 'ENCRYPT', color: '#00F5D4', rows: [['TUNNEL', 'WIREGUARD V2'], ['EXIT NODE', 'ASIA-SE1'], ['PING', '34 ms'], ['PACKET LOSS', '0.0%']] },
+              FFM:  { title: 'FFM // MEDIA PIPELINE',  badge: 'CODEC',   color: '#A855F7', rows: [['ENGINE', 'FFMPEG CORE'], ['PRESET', 'H.265 / AAC'], ['QUEUE', '0 PENDING'], ['ACCEL', 'HW GPU']] },
+              MIP:  { title: 'MIP // MEMORY INDEX',    badge: 'RAM',     color: '#F59E0B', rows: [['BUDGET', '22KB AUTO-SLICE'], ['INDEX', 'AST + TOKENS'], ['FALLBACK', '0-PULL LOCKED'], ['HIT RATE', '99.2%']] },
+              CAM:  { title: 'CAM // PRO OPTICS',      badge: 'MANUAL',  color: '#FF3D5A', rows: [['FORMAT', 'RAW DNG'], ['ISO / EXP', '1600 / 8.0s'], ['FOCUS', 'INFINITY'], ['PROFILE', 'NIGHT / ASTRO']] },
+              MAP:  { title: 'MAP // GEO GRID',        badge: 'GPS',     color: '#00FF85', rows: [['FIX', '3D LOCKED'], ['TILES', 'OFFLINE CACHE'], ['HEADING', '014 DEG NNE'], ['PRECISION', '2.4 m']] },
+              NET:  { title: 'NET // RADIO & SIM',     badge: '5G SA',   color: '#00F5D4', rows: [['IDENTITY', 'SIM / eSIM ACTIVE'], ['CARRIER', 'NR-5G 3500MHz'], ['IP STACK', 'DUAL-STACK'], ['SIGNAL', '-81 dBm']] },
+              TERM: { title: 'TERM // SHELL BUS',      badge: 'ROOT',    color: '#A855F7', rows: [['SHELL', 'Q-OS SH'], ['KERNEL', 'CUSTOM ROM'], ['DAEMONS', '3 RUNNING'], ['PROMPT', 'READY $_']] }
+            };
+      
+            var activeRepoId = null;
+      
+            function renderRepoScreen(id) {
+              var meta = REPO_META[id] || {
+                title: id + ' // MODULE',
+                badge: 'LIVE',
+                color: '#00F5D4',
+                rows: [['MODULE', id], ['STATUS', 'MOUNTED'], ['BUS', 'CONNECTED'], ['MODE', 'STANDBY']]
+              };
+              activeRepoId = id;
+              var vp = document.getElementById('viewport');
+              var rv = document.getElementById('repoView');
+              var rt = document.getElementById('repoTitle');
+              var rb = document.getElementById('repoBadge');
+              var body = document.getElementById('repoBody');
+              var ov = document.getElementById('eyeOverlay');
+              var eb = document.getElementById('eyeBtn');
+              if (!rv || !body) return;
+      
+              if (ov) ov.classList.remove('open');
+              if (eb) eb.classList.remove('active');
+              if (vp) vp.style.borderColor = meta.color;
+              if (rt) {
+                rt.textContent = meta.title;
+                rt.style.color = meta.color;
+              }
+              if (rb) {
+                rb.textContent = meta.badge;
+                rb.style.color = meta.color;
+                rb.style.borderColor = meta.color;
+              }
+      
+              var cardsHtml = '';
+              for (var i = 0; i < meta.rows.length; i++) {
+                cardsHtml += '<div class="sys-card" style="border-color:' + meta.color + ';">'
+                  + '<span class="sys-k">' + esc(meta.rows[i][0]) + '</span>'
+                  + '<span class="sys-v" style="color:' + meta.color + ';">' + esc(meta.rows[i][1]) + '</span>'
+                  + '</div>';
+              }
+              cardsHtml += '<div style="border:1px solid #FFFFFF;background:#000432;padding:12px;display:flex;flex-direction:column;gap:8px;margin-top:4px;">'
+                + '<div style="display:flex;justify-content:space-between;font-size:11px;color:#8E8E98;">'
+                + '<span>REPO VIEWPORT</span><span id="repoActionState" style="color:' + meta.color + ';">SYNCED // ' + esc(id) + '</span>'
+                + '</div>'
+                + '<div style="height:4px;background:#232326;width:100%;overflow:hidden;">'
+                + '<div id="repoBarFill" style="height:100%;width:100%;background:' + meta.color + ';"></div>'
+                + '</div>'
+                + '<div style="display:flex;gap:6px;margin-top:4px;">'
+                + '<button type="button" class="repo-act-btn" data-ract="PING" style="flex:1;padding:8px;background:#232326;color:#FFFFFF;border:1px solid ' + meta.color + ';font-family:inherit;font-size:11px;font-weight:700;cursor:pointer;">PING</button>'
+                + '<button type="button" class="repo-act-btn" data-ract="SYNC" style="flex:1;padding:8px;background:#232326;color:#FFFFFF;border:1px solid ' + meta.color + ';font-family:inherit;font-size:11px;font-weight:700;cursor:pointer;">SYNC</button>'
+                + '<button type="button" class="repo-act-btn" data-ract="RESET" style="flex:1;padding:8px;background:#232326;color:#FFFFFF;border:1px solid #FFFFFF;font-family:inherit;font-size:11px;font-weight:700;cursor:pointer;">RESET</button>'
+                + '</div>'
+                + '</div>';
+      
+              body.innerHTML = cardsHtml;
+      
+              var views = document.querySelectorAll('.app-view');
+              for (var j = 0; j < views.length; j++) views[j].classList.remove('active');
+              rv.classList.add('active');
+      
+              var dockBtns = document.querySelectorAll('#appStrip .app-btn, #fakeStrip .fake-btn');
+              for (var k = 0; k < dockBtns.length; k++) {
+                dockBtns[k].classList.remove('active');
+                dockBtns[k].classList.remove('fake-ping');
+              }
+              var activeBtn = document.querySelector('#fakeStrip .fake-btn[data-fake="' + id + '"]');
+              if (activeBtn) activeBtn.classList.add('active');
+      
+              var toastEl = document.getElementById('toast');
+              if (toastEl) toastEl.textContent = 'REPO // ' + id;
+            }
+      
+            document.addEventListener('click', function (e) {
+              var fb = e.target.closest('#fakeStrip .fake-btn');
+              if (fb && fb.dataset && fb.dataset.fake) {
+                renderRepoScreen(fb.dataset.fake);
+                return;
+              }
+              var act = e.target.closest('.repo-act-btn');
+              if (act && activeRepoId) {
+                var st = document.getElementById('repoActionState');
+                var actName = act.getAttribute('data-ract') || 'OK';
+                var nowTs = new Date().toTimeString().slice(0, 8);
+                if (st) st.textContent = actName + ' OK // ' + nowTs;
+                showToast(activeRepoId + ' :: ' + actName + ' OK');
+                return;
+              }
+              var rv = document.getElementById('repoView');
+              if (activeRepoId && rv && !rv.classList.contains('active')) {
+                activeRepoId = null;
+                var vp = document.getElementById('viewport');
+                if (vp) vp.style.borderColor = '';
+                var fbs = document.querySelectorAll('#fakeStrip .fake-btn');
+                for (var i = 0; i < fbs.length; i++) {
+                  fbs[i].classList.remove('active');
+                  fbs[i].classList.remove('fake-ping');
+                }
+              }
+            });
+      
+            let toastTimer;
       function showToast(msg) {
         const el = document.getElementById('toast');
         el.textContent = msg;
