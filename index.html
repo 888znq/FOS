@@ -384,18 +384,28 @@
       overflow-y: auto;
     }
     .eye-toggle {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      padding: 10px;
-      background: var(--matte);
-      border: 1px solid var(--hairline);
-      cursor: pointer;
-      font-size: 12px;
-      font-weight: 700;
-    }
-    .eye-toggle.visible {
-      background: var(--cosmic);
+          display: flex;
+          justify-content: space-between;
+          align-items: center;
+          padding: 10px;
+          background: var(--matte);
+          border: 1px solid var(--hairline);
+          cursor: pointer;
+          font-size: 12px;
+          font-weight: 700;
+        }
+        .app-header,
+        #statusDot,
+        #toast,
+        .app-view {
+          display: none !important;
+        }
+        #viewport {
+          border: none !important;
+          transition: background-color 0.16s ease;
+        }
+        .eye-toggle.visible {
+          background: var(--cosmic);
       border-color: var(--emerald);
       color: var(--emerald);
     }
@@ -802,9 +812,65 @@
       const viewport = document.getElementById('viewport');
       const appStrip = document.getElementById('appStrip');
       const fakeStrip = document.getElementById('fakeStrip');
-      const eyeOverlay = document.getElementById('eyeOverlay');
-      const eyeBtn = document.getElementById('eyeBtn');
-      const eyeGrid = document.getElementById('eyeGrid');
+            const eyeOverlay = document.getElementById('eyeOverlay');
+            const eyeBtn = document.getElementById('eyeBtn');
+            const eyeGrid = document.getElementById('eyeGrid');
+      
+            var COLOR_MAP = {
+              OFF:  { name: 'RED',     hex: '#FF2A4B', fg: '#FFFFFF' },
+              NOTE: { name: 'BLUE',    hex: '#1E6BFF', fg: '#FFFFFF' },
+              CALC: { name: 'GREEN',   hex: '#00FF85', fg: '#000000' },
+              CLK:  { name: 'CYAN',    hex: '#00F5D4', fg: '#000000' },
+              SYS:  { name: 'PURPLE',  hex: '#A855F7', fg: '#FFFFFF' },
+              LOG:  { name: 'AMBER',   hex: '#F59E0B', fg: '#000000' },
+              PTT:  { name: 'ORANGE',  hex: '#FF6B00', fg: '#000000' },
+              THI:  { name: 'PINK',    hex: '#FF3FA4', fg: '#000000' },
+              Q:    { name: 'YELLOW',  hex: '#FFE600', fg: '#000000' },
+              FFT:  { name: 'TEAL',    hex: '#00B8A9', fg: '#000000' },
+              RTN:  { name: 'LIME',    hex: '#84CC16', fg: '#000000' },
+              TNL:  { name: 'INDIGO',  hex: '#4F46E5', fg: '#FFFFFF' },
+              FFM:  { name: 'CORAL',   hex: '#FF6F61', fg: '#000000' },
+              MIP:  { name: 'GOLD',    hex: '#EAB308', fg: '#000000' },
+              CAM:  { name: 'CRIMSON', hex: '#DC143C', fg: '#FFFFFF' },
+              MAP:  { name: 'MINT',    hex: '#34D399', fg: '#000000' },
+              NET:  { name: 'SKY',     hex: '#38BDF8', fg: '#000000' },
+              TERM: { name: 'VIOLET',  hex: '#7C3AED', fg: '#FFFFFF' }
+            };
+      
+            for (var ci = 0; ci < APPS.length; ci++) {
+              if (COLOR_MAP[APPS[ci].id]) {
+                APPS[ci].label = COLOR_MAP[APPS[ci].id].name;
+              }
+            }
+      
+            function styleAllColorBtns(selectedId) {
+              var allBtns = document.querySelectorAll('#appStrip .app-btn, #fakeStrip .fake-btn');
+              for (var i = 0; i < allBtns.length; i++) {
+                var b = allBtns[i];
+                var key = b.dataset.open || b.dataset.fake;
+                var c = COLOR_MAP[key];
+                if (!c) continue;
+                b.textContent = c.name;
+                if (key === selectedId) {
+                  b.classList.add('active');
+                  b.style.background = c.hex;
+                  b.style.color = c.fg;
+                  b.style.borderColor = '#FFFFFF';
+                } else {
+                  b.classList.remove('active');
+                  b.style.background = '';
+                  b.style.color = c.hex;
+                  b.style.borderColor = c.hex;
+                }
+              }
+            }
+      
+            function applyColorScreen(id) {
+              var c = COLOR_MAP[id];
+              if (!c) return;
+              viewport.style.backgroundColor = c.hex;
+              styleAllColorBtns(id);
+            }
 
       function visibleApps() {
         return APPS.filter(a => !state.hiddenApps.includes(a.id));
@@ -861,10 +927,11 @@
           state.hiddenApps = state.hiddenApps.filter(x => x !== match.id);
         }
         state.activeApp = match.id;
-        eyeOverlay.classList.remove('open');
-        eyeBtn.classList.remove('active');
-        renderDock();
-        return true;
+                eyeOverlay.classList.remove('open');
+                eyeBtn.classList.remove('active');
+                renderDock();
+                applyColorScreen(match.id);
+                return true;
       }
 
       function renderRepoScreen(id) {
@@ -954,14 +1021,40 @@
       });
 
       eyeBtn.addEventListener('click', () => {
-        const open = eyeOverlay.classList.toggle('open');
-        eyeBtn.classList.toggle('active', open);
-      });
-
-      document.getElementById('eyeClose').addEventListener('click', () => {
-        eyeOverlay.classList.remove('open');
-        eyeBtn.classList.remove('active');
-      });
+              const open = eyeOverlay.classList.toggle('open');
+              eyeBtn.classList.toggle('active', open);
+            });
+      
+            document.getElementById('eyeClose').addEventListener('click', () => {
+              eyeOverlay.classList.remove('open');
+              eyeBtn.classList.remove('active');
+            });
+      
+            fakeStrip.addEventListener('click', function (e) {
+              var btn = e.target.closest('.fake-btn');
+              if (btn && btn.dataset && btn.dataset.fake) {
+                applyColorScreen(btn.dataset.fake);
+              }
+            });
+      
+            eyeGrid.addEventListener('click', function () {
+              setTimeout(function () {
+                applyColorScreen(activeRepoId || state.activeApp);
+              }, 0);
+            });
+      
+            var eyeShowAllEl = document.getElementById('eyeShowAll');
+            if (eyeShowAllEl) {
+              eyeShowAllEl.addEventListener('click', function () {
+                setTimeout(function () {
+                  applyColorScreen(activeRepoId || state.activeApp);
+                }, 0);
+              });
+            }
+      
+            setTimeout(function () {
+              applyColorScreen(activeRepoId || state.activeApp);
+            }, 0);
 
       document.getElementById('eyeShowAll').addEventListener('click', () => {
         state.hiddenApps = [];
