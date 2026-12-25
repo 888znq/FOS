@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Q-OS // 10Y Shell Simulation</title>
+  <title>Q-OS // 10Y Shell</title>
   <style>
     :root {
       --void: #000000;
@@ -36,308 +36,18 @@
       flex-direction: column;
     }
 
-    /* ===== ACTIVE APP VIEWPORT ===== */
+    /* ===== FULL EDGE-TO-EDGE COLOR VIEWPORT ===== */
     #viewport {
       position: relative;
       flex: 1;
       min-height: 0;
-      background: var(--void);
-      border: 1px solid var(--hairline);
-      display: flex;
-      flex-direction: column;
-      overflow: hidden;
-    }
-
-    #statusDot {
-      position: absolute;
-      top: 8px;
-      right: 8px;
-      width: 9px;
-      height: 9px;
-      border-radius: 50%;
-      background: var(--emerald);
-      z-index: 30;
-      pointer-events: none;
-    }
-    #statusDot.listening {
-      background: var(--crimson);
-      animation: pulseDot 1s infinite;
-    }
-    @keyframes pulseDot {
-      0%, 100% { opacity: 1; }
-      50% { opacity: 0.3; }
-    }
-
-    #toast {
-      position: absolute;
-      top: 8px;
-      left: 50%;
-      transform: translateX(-50%);
-      background: var(--cosmic);
-      color: var(--cyan);
-      border: 1px solid var(--cyan);
-      padding: 4px 10px;
-      font-size: 11px;
-      letter-spacing: 0.4px;
-      z-index: 40;
-      display: none;
-      max-width: 90%;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-
-    .app-view {
-      display: none;
-      flex: 1;
-      min-height: 0;
-      flex-direction: column;
-      overflow: hidden;
-    }
-
-    .app-view.active {
-      display: flex;
-    }
-
-    .app-header {
-          display: none !important;
-        }
-    
-        html, body {
-          margin: 0 !important;
-          padding: 0 !important;
-          gap: 0 !important;
-        }
-    
-        #viewport {
-          margin: 0 !important;
-          padding: 0 !important;
-          border: 0 !important;
-          border-radius: 0 !important;
-          width: 100% !important;
-          max-width: none !important;
-        }
-    
-        #viewport .app-view {
-          margin: 0 !important;
-          padding: 0 !important;
-          border: 0 !important;
-          border-radius: 0 !important;
-          width: 100% !important;
-          height: 100% !important;
-        }
-    
-        #viewport .app-body {
-          margin: 0 !important;
-          padding: 0 !important;
-          border: 0 !important;
-          border-radius: 0 !important;
-          width: 100% !important;
-        }
-    
-        #noteArea, .calc-wrap, .clk-wrap, .sys-list {
-          width: 100% !important;
-          max-width: none !important;
-          border-radius: 0 !important;
-          margin: 0 !important;
-        }
-    
-        #noteArea {
-          border: 0 !important;
-        }
-
-    .app-body {
-      flex: 1;
-      min-height: 0;
-      overflow-y: auto;
+      width: 100%;
+      border: 0;
+      margin: 0;
       padding: 0;
-    }
-
-    /* ===== MINI APP 1: OFF (VAULT TABLE) ===== */
-    .vault-row {
-      display: grid;
-      grid-template-columns: 1fr 28px 1.1fr;
-      border-bottom: 1px solid #33333A;
-      font-size: 13px;
-      align-items: center;
-    }
-    .vault-row div {
-      padding: 9px 10px;
+      background: #FF2A4B;
+      transition: background-color 0.16s ease;
       overflow: hidden;
-      text-overflow: ellipsis;
-      white-space: nowrap;
-    }
-    .vault-row .v-status {
-      text-align: center;
-      padding: 9px 0;
-      cursor: pointer;
-      user-select: none;
-      font-weight: 700;
-      border-right: 1px solid #33333A;
-    }
-    .vault-row.ok .v-key, .vault-row.ok .v-val, .vault-row.ok .v-status { color: var(--emerald); }
-    .vault-row.bad .v-key, .vault-row.bad .v-val, .vault-row.bad .v-status { color: var(--crimson); }
-
-    /* Hidden SIM/Vault input bar */
-    .vault-add {
-      display: none;
-      gap: 6px;
-      padding: 8px;
-      background: var(--void);
-      border-top: 1px solid var(--hairline);
-    }
-    .vault-add input {
-      flex: 1;
-      min-width: 0;
-      background: var(--matte);
-      color: var(--hairline);
-      border: 1px solid var(--hairline);
-      padding: 8px;
-      font-family: inherit;
-      font-size: 12px;
-      outline: none;
-    }
-    .vault-add button {
-      background: var(--emerald);
-      color: var(--void);
-      border: 1px solid var(--hairline);
-      padding: 0 12px;
-      font-family: inherit;
-      font-weight: 700;
-      font-size: 12px;
-      cursor: pointer;
-    }
-
-    /* ===== MINI APP 2: NOTE ===== */
-    #noteArea {
-      width: 100%;
-      height: 100%;
-      background: var(--void);
-      color: var(--hairline);
-      border: none;
-      padding: 12px;
-      font-family: inherit;
-      font-size: 13px;
-      line-height: 1.5;
-      resize: none;
-      outline: none;
-    }
-
-    /* ===== MINI APP 3: CALC ===== */
-    .calc-wrap {
-      display: flex;
-      flex-direction: column;
-      height: 100%;
-      padding: 10px;
-      gap: 8px;
-    }
-    #calcDisplay {
-      background: var(--cosmic);
-      border: 1px solid var(--hairline);
-      padding: 16px 12px;
-      font-size: 24px;
-      text-align: right;
-      color: var(--emerald);
-      overflow-x: auto;
-      white-space: nowrap;
-    }
-    .calc-grid {
-      flex: 1;
-      display: grid;
-      grid-template-columns: repeat(4, 1fr);
-      gap: 6px;
-    }
-    .calc-btn {
-      background: var(--matte);
-      color: var(--hairline);
-      border: 1px solid var(--hairline);
-      font-family: inherit;
-      font-size: 18px;
-      font-weight: 700;
-      cursor: pointer;
-    }
-    .calc-btn.op { background: var(--cosmic); color: var(--cyan); }
-    .calc-btn.eq { background: var(--emerald); color: var(--void); }
-    .calc-btn.clr { color: var(--crimson); }
-
-    /* ===== MINI APP 4: CLK ===== */
-    .clk-wrap {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      height: 100%;
-      gap: 14px;
-      padding: 16px;
-    }
-    #clockTime {
-      font-size: 42px;
-      font-weight: 700;
-      color: var(--cyan);
-      letter-spacing: 2px;
-    }
-    #clockDate {
-      font-size: 13px;
-      color: var(--muted);
-    }
-    .sw-box {
-      width: 100%;
-      max-width: 300px;
-      border: 1px solid var(--hairline);
-      background: var(--cosmic);
-      padding: 14px;
-      text-align: center;
-    }
-    #swVal {
-      font-size: 26px;
-      color: var(--amber);
-      margin-bottom: 10px;
-    }
-    .sw-btns {
-      display: flex;
-      gap: 8px;
-    }
-    .sw-btns button {
-      flex: 1;
-      padding: 8px;
-      background: var(--matte);
-      color: var(--hairline);
-      border: 1px solid var(--hairline);
-      font-family: inherit;
-      font-weight: 700;
-      cursor: pointer;
-    }
-
-    /* ===== MINI APP 5: SYS ===== */
-    .sys-list {
-      padding: 10px;
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-    }
-    .sys-card {
-      background: var(--cosmic);
-      border: 1px solid var(--hairline);
-      padding: 10px;
-      font-size: 12px;
-      display: flex;
-      justify-content: space-between;
-    }
-    .sys-k { color: var(--muted); }
-    .sys-v { color: var(--emerald); font-weight: 700; }
-
-    /* ===== MINI APP 6: LOG ===== */
-    #logList {
-      padding: 10px;
-      display: flex;
-      flex-direction: column;
-      gap: 6px;
-      font-size: 12px;
-    }
-    .log-item {
-      border-left: 2px solid var(--purple);
-      padding: 4px 8px;
-      background: #0D0E14;
     }
 
     /* ===== EYE VISIBILITY MANAGER OVERLAY ===== */
@@ -363,6 +73,7 @@
       font-size: 12px;
       color: var(--amber);
       font-weight: 700;
+      letter-spacing: 0.6px;
     }
     .eye-actions {
       display: flex;
@@ -372,9 +83,11 @@
       background: var(--matte);
       color: var(--hairline);
       border: 1px solid var(--hairline);
-      padding: 4px 8px;
+      border-radius: 6px;
+      padding: 5px 10px;
       font-family: inherit;
       font-size: 11px;
+      font-weight: 700;
       cursor: pointer;
     }
     #eyeGrid {
@@ -382,44 +95,46 @@
       grid-template-columns: repeat(2, 1fr);
       gap: 8px;
       overflow-y: auto;
+      padding-bottom: 6px;
     }
     .eye-toggle {
-          display: flex;
-          justify-content: space-between;
-          align-items: center;
-          padding: 10px;
-          background: var(--matte);
-          border: 1px solid var(--hairline);
-          cursor: pointer;
-          font-size: 12px;
-          font-weight: 700;
-        }
-        .app-header,
-        #statusDot,
-        #toast,
-        .app-view {
-          display: none !important;
-        }
-        #viewport {
-          border: none !important;
-          transition: background-color 0.16s ease;
-        }
-        .eye-toggle.visible {
-          background: var(--cosmic);
-      border-color: var(--emerald);
-      color: var(--emerald);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 10px;
+      border-radius: 8px;
+      background: var(--matte);
+      border: 1px solid #44444C;
+      cursor: pointer;
+      font-size: 12px;
+      font-weight: 700;
+      user-select: none;
+    }
+    .eye-toggle.visible {
+      background: var(--cosmic);
     }
     .eye-toggle.hidden {
-      color: var(--muted);
-      border-color: #44444C;
+      color: var(--muted) !important;
+      border-color: #3A3A42 !important;
+      opacity: 0.65;
+    }
+    .eye-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .eye-swatch {
+      width: 10px;
+      height: 10px;
+      border-radius: 3px;
+      border: 1px solid rgba(255, 255, 255, 0.5);
+      flex-shrink: 0;
     }
 
     /* ===== UNIVERSAL BOTTOM DOCK ===== */
     #dock {
       background: var(--void);
-      border-left: 1px solid var(--hairline);
-      border-right: 1px solid var(--hairline);
-      border-bottom: 1px solid var(--hairline);
+      border-top: 1px solid #2A2A32;
       padding: 6px;
       display: flex;
       flex-direction: column;
@@ -427,7 +142,7 @@
       flex-shrink: 0;
     }
 
-    /* Row 1: Scrollable Real + Fake App Bar + Eye Button */
+    /* Row 1: Scrollable Color Buttons + Eye Button */
     #appBarRow {
       display: flex;
       align-items: center;
@@ -447,23 +162,11 @@
       display: none;
     }
 
-    #appStrip {
+    .color-btn {
       flex: 0 0 auto;
-      display: flex;
-      gap: 6px;
-    }
-
-    #fakeStrip {
-      flex: 1 0 auto;
-      display: flex;
-      gap: 6px;
-    }
-
-    .app-btn {
-      flex: 0 0 auto;
-      min-width: 52px;
+      min-width: 56px;
       height: 36px;
-      padding: 0 10px;
+      padding: 0 11px;
       border-radius: 10px;
       background: var(--matte);
       color: var(--hairline);
@@ -476,25 +179,13 @@
       display: flex;
       align-items: center;
       justify-content: center;
+      transition: transform 0.08s ease;
     }
-    .app-btn.active {
-      background: var(--purple);
-      color: var(--void);
+    .color-btn:active {
+      transform: scale(0.95);
+    }
+    .color-btn.active {
       border-color: var(--hairline);
-    }
-
-    #fakeStrip .fake-btn {
-      flex: 1 0 52px;
-      opacity: 0.88;
-    }
-    #fakeStrip .fake-btn.active {
-      opacity: 1;
-    }
-    #fakeStrip .fake-btn:active,
-    #fakeStrip .fake-btn.fake-ping {
-      background: var(--cosmic);
-      color: var(--cyan);
-      border-color: var(--cyan);
     }
 
     #eyeBtn {
@@ -515,7 +206,7 @@
       border-color: var(--hairline);
     }
 
-    /* Row 2: Universal Prompt Bar + Pencil/Mic Toggle + Go Button */
+    /* Row 2: Prompt Bar + Pencil/Mic Toggle + Go Button */
     #promptRow {
       display: flex;
       align-items: center;
@@ -545,6 +236,9 @@
       border-color: var(--crimson);
       color: var(--emerald);
     }
+    #promptInput.flash-ok {
+      border-color: var(--emerald);
+    }
 
     #inputModeBtn {
       flex: 0 0 42px;
@@ -562,6 +256,11 @@
       background: var(--cosmic);
       color: var(--crimson);
       border-color: var(--crimson);
+      animation: micPulse 1.2s infinite;
+    }
+    @keyframes micPulse {
+      0%, 100% { border-color: var(--crimson); }
+      50% { border-color: var(--emerald); }
     }
     #inputModeBtn .icon-mic {
       display: none;
@@ -593,95 +292,14 @@
 </head>
 <body>
 
-  <!-- ===== ACTIVE APP VIEWPORT ===== -->
+  <!-- ===== PURE EDGE-TO-EDGE COLOR VIEWPORT ===== -->
   <main id="viewport">
-    <div id="statusDot" title="System Ready"></div>
-    <div id="toast"></div>
-
-    <!-- APP: OFF (Vault Registry) -->
-    <section class="app-view active" data-app="OFF">
-      <div class="app-header"><span>OFF // REGISTRY</span><span>LOCAL</span></div>
-      <div class="app-body" id="vaultList"></div>
-      <div class="vault-add">
-        <input id="vKeyIn" placeholder="Header (e.g. SIM IMSI)" />
-        <input id="vValIn" placeholder="Value" />
-        <button id="vAddBtn">+ ADD</button>
-      </div>
-    </section>
-
-    <!-- APP: NOTE (Scratchpad) -->
-    <section class="app-view" data-app="NOTE">
-      <div class="app-header"><span>NOTE // SCRATCHPAD</span><span>AUTOSAVE</span></div>
-      <div class="app-body">
-        <textarea id="noteArea" placeholder="Type notes here, or dispatch lines from the prompt bar below..."></textarea>
-      </div>
-    </section>
-
-    <!-- APP: CALC (Calculator) -->
-    <section class="app-view" data-app="CALC">
-      <div class="app-header"><span>CALC // ENGINE</span><span>MATH</span></div>
-      <div class="app-body">
-        <div class="calc-wrap">
-          <div id="calcDisplay">0</div>
-          <div class="calc-grid" id="calcGrid"></div>
-        </div>
-      </div>
-    </section>
-
-    <!-- APP: CLK (Clock + Stopwatch) -->
-    <section class="app-view" data-app="CLK">
-      <div class="app-header"><span>CLK // CHRONO</span><span>LIVE</span></div>
-      <div class="app-body">
-        <div class="clk-wrap">
-          <div id="clockTime">00:00:00</div>
-          <div id="clockDate">---</div>
-          <div class="sw-box">
-            <div id="swVal">00:00.0</div>
-            <div class="sw-btns">
-              <button id="swToggle">START</button>
-              <button id="swReset">RESET</button>
-            </div>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- APP: SYS (ROM Architecture Telemetry) -->
-    <section class="app-view" data-app="SYS">
-      <div class="app-header"><span>SYS // Q-ROM CORE</span><span>10Y SPEC</span></div>
-      <div class="app-body">
-        <div class="sys-list">
-          <div class="sys-card"><span class="sys-k">IDENTITY LAYER</span><span class="sys-v">SIM / eSIM ACTIVE</span></div>
-          <div class="sys-card"><span class="sys-k">OS CONTROL</span><span class="sys-v">CUSTOM ROM FULL ROOT</span></div>
-          <div class="sys-card"><span class="sys-k">INPUT MODE</span><span class="sys-v" id="sysInputMode">KEYBOARD (PENCIL)</span></div>
-          <div class="sys-card"><span class="sys-k">AI SPINE</span><span class="sys-v">DIRECT FRONTIER API</span></div>
-          <div class="sys-card"><span class="sys-k">VISIBLE APPS</span><span class="sys-v" id="sysVisCount">6 / 6</span></div>
-        </div>
-      </div>
-    </section>
-
-    <!-- APP: LOG (Command Stream) -->
-    <section class="app-view" data-app="LOG">
-      <div class="app-header"><span>LOG // PAYLOAD STREAM</span><span>BUS</span></div>
-      <div class="app-body" id="logList"></div>
-    </section>
-
-    <!-- DYNAMIC REPO STAGE VIEW -->
-    <section class="app-view" id="repoView" data-app="__REPO__">
-      <div class="app-header" id="repoHeader">
-        <span id="repoTitle">REPO // MODULE</span>
-        <span id="repoBadge" style="font-size:10px;padding:2px 6px;border:1px solid var(--emerald);color:var(--emerald);">LIVE</span>
-      </div>
-      <div class="app-body" id="repoBody" style="padding:0;display:flex;flex-direction:column;gap:10px;"></div>
-    </section>
-
-    <!-- EYE VISIBILITY MANAGER OVERLAY -->
     <div id="eyeOverlay">
       <div class="eye-head">
-        <span>EYE // DOCK APP VISIBILITY</span>
+        <span>EYE // DOCK BUTTON VISIBILITY</span>
         <div class="eye-actions">
-          <button id="eyeShowAll">SHOW ALL</button>
-          <button id="eyeClose">DONE</button>
+          <button id="eyeShowAll" type="button">SHOW ALL</button>
+          <button id="eyeClose" type="button">DONE</button>
         </div>
       </div>
       <div id="eyeGrid"></div>
@@ -690,26 +308,10 @@
 
   <!-- ===== UNIVERSAL BOTTOM DOCK ===== -->
   <footer id="dock">
-    <!-- Row 1: Scrollable Real + Fake Buttons + Functional Eye Button -->
+    <!-- Row 1: Scrollable Color Buttons + Functional Eye Button -->
     <div id="appBarRow">
-      <div id="appTrack">
-        <div id="appStrip"></div>
-        <div id="fakeStrip">
-          <button type="button" class="app-btn fake-btn" data-fake="PTT">PTT</button>
-          <button type="button" class="app-btn fake-btn" data-fake="THI">THI</button>
-          <button type="button" class="app-btn fake-btn" data-fake="Q">Q</button>
-          <button type="button" class="app-btn fake-btn" data-fake="FFT">FFT</button>
-          <button type="button" class="app-btn fake-btn" data-fake="RTN">RTN</button>
-          <button type="button" class="app-btn fake-btn" data-fake="TNL">TNL</button>
-          <button type="button" class="app-btn fake-btn" data-fake="FFM">FFM</button>
-          <button type="button" class="app-btn fake-btn" data-fake="MIP">MIP</button>
-          <button type="button" class="app-btn fake-btn" data-fake="CAM">CAM</button>
-          <button type="button" class="app-btn fake-btn" data-fake="MAP">MAP</button>
-          <button type="button" class="app-btn fake-btn" data-fake="NET">NET</button>
-          <button type="button" class="app-btn fake-btn" data-fake="TERM">TERM</button>
-        </div>
-      </div>
-      <button id="eyeBtn" title="Hide / Unhide Apps">
+      <div id="appTrack"></div>
+      <button id="eyeBtn" type="button" title="Hide / Unhide Buttons">
         <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
           <path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7S1 12 1 12z"/>
           <circle cx="12" cy="12" r="3"/>
@@ -717,9 +319,9 @@
       </button>
     </div>
 
-    <!-- Row 2: Universal Prompt Bar + Pencil/Mic Toggle + Go Button -->
+    <!-- Row 2: Prompt Bar + Pencil/Mic Toggle + Go Button -->
     <div id="promptRow">
-      <input id="promptInput" type="text" inputmode="text" placeholder="Type prompt..." autocomplete="off" />
+      <input id="promptInput" type="text" inputmode="text" placeholder="Type color or prompt..." autocomplete="off" />
       <button id="inputModeBtn" type="button" title="Toggle Keyboard (Pencil) / Voice (Mic)">
         <svg class="icon-pencil" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
           <path d="M17 3a2.828 2.828 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5L17 3z"/>
@@ -741,53 +343,59 @@
 
   <script>
     (() => {
-      const APPS = [
-        { id: 'OFF',  label: 'OFF'  },
-        { id: 'NOTE', label: 'NOTE' },
-        { id: 'CALC', label: 'CALC' },
-        { id: 'CLK',  label: 'CLK'  },
-        { id: 'SYS',  label: 'SYS'  },
-        { id: 'LOG',  label: 'LOG'  }
+      const COLORS = [
+        { name: 'RED',     hex: '#FF2A4B', fg: '#FFFFFF' },
+        { name: 'BLUE',    hex: '#1E6BFF', fg: '#FFFFFF' },
+        { name: 'GREEN',   hex: '#00FF85', fg: '#000000' },
+        { name: 'CYAN',    hex: '#00F5D4', fg: '#000000' },
+        { name: 'PURPLE',  hex: '#A855F7', fg: '#FFFFFF' },
+        { name: 'AMBER',   hex: '#F59E0B', fg: '#000000' },
+        { name: 'ORANGE',  hex: '#FF6B00', fg: '#000000' },
+        { name: 'PINK',    hex: '#FF3FA4', fg: '#000000' },
+        { name: 'YELLOW',  hex: '#FFE600', fg: '#000000' },
+        { name: 'TEAL',    hex: '#00B8A9', fg: '#000000' },
+        { name: 'LIME',    hex: '#84CC16', fg: '#000000' },
+        { name: 'INDIGO',  hex: '#4F46E5', fg: '#FFFFFF' },
+        { name: 'CORAL',   hex: '#FF6F61', fg: '#000000' },
+        { name: 'GOLD',    hex: '#EAB308', fg: '#000000' },
+        { name: 'CRIMSON', hex: '#DC143C', fg: '#FFFFFF' },
+        { name: 'MINT',    hex: '#34D399', fg: '#000000' },
+        { name: 'SKY',     hex: '#38BDF8', fg: '#000000' },
+        { name: 'VIOLET',  hex: '#7C3AED', fg: '#FFFFFF' }
       ];
 
-      const REPO_META = {
-        PTT:  { title: 'PTT // PUSH-TO-TALK',    badge: 'WEBRTC',  color: '#00FF85', rows: [['CHANNEL', 'MAIN-CH01'], ['CODEC', 'OPUS 48kHz'], ['LATENCY', '18 ms'], ['TRIGGER', 'VOL-DOWN ARMED']] },
-        THI:  { title: 'THIRD_EYE // BLUEPRINT', badge: 'WATCH',   color: '#00F5D4', rows: [['SPINE', 'FIREBASE SSE'], ['TOPOLOGY', '13 APPS + 2 SPINES'], ['EDGES', '36 LIVE LINKS'], ['PROBE', 'HTTP 200 OK']] },
-        Q:    { title: 'Q // VOICE ENGINE',      badge: '0-PULL',  color: '#A855F7', rows: [['RUNTIME', 'ANDROID 16 / A11Y'], ['BRIDGE', 'SHIZUKU ACTIVE'], ['PATCH MODE', 'HARDCORE ONE-SHOT'], ['RAM CACHE', 'HYDRATED']] },
-        FFT:  { title: 'FFTBOT // TICK ENGINE',  badge: 'STREAM',  color: '#F59E0B', rows: [['FEED', 'DERIV WS LIVE'], ['SIGNAL SORT', 'C1 -> C2 DESC'], ['RENDER HOST', 'ONLINE /ping'], ['STRATEGY', 'STREAK SCAN']] },
-        RTN:  { title: 'RTN // ROUTINE OS',      badge: 'DAILY',   color: '#00FF85', rows: [['PROTOCOL', 'MONK MODE'], ['FOCUS BLOCK', 'ACTIVE'], ['POSTURE', 'DESK UPRIGHT'], ['NEXT TASK', 'DEEP WORK']] },
-        TNL:  { title: 'TNL // TUNNEL MESH',     badge: 'ENCRYPT', color: '#00F5D4', rows: [['TUNNEL', 'WIREGUARD V2'], ['EXIT NODE', 'ASIA-SE1'], ['PING', '34 ms'], ['PACKET LOSS', '0.0%']] },
-        FFM:  { title: 'FFM // MEDIA PIPELINE',  badge: 'CODEC',   color: '#A855F7', rows: [['ENGINE', 'FFMPEG CORE'], ['PRESET', 'H.265 / AAC'], ['QUEUE', '0 PENDING'], ['ACCEL', 'HW GPU']] },
-        MIP:  { title: 'MIP // MEMORY INDEX',    badge: 'RAM',     color: '#F59E0B', rows: [['BUDGET', '22KB AUTO-SLICE'], ['INDEX', 'AST + TOKENS'], ['FALLBACK', '0-PULL LOCKED'], ['HIT RATE', '99.2%']] },
-        CAM:  { title: 'CAM // PRO OPTICS',      badge: 'MANUAL',  color: '#FF3D5A', rows: [['FORMAT', 'RAW DNG'], ['ISO / EXP', '1600 / 8.0s'], ['FOCUS', 'INFINITY'], ['PROFILE', 'NIGHT / ASTRO']] },
-        MAP:  { title: 'MAP // GEO GRID',        badge: 'GPS',     color: '#00FF85', rows: [['FIX', '3D LOCKED'], ['TILES', 'OFFLINE CACHE'], ['HEADING', '014 DEG NNE'], ['PRECISION', '2.4 m']] },
-        NET:  { title: 'NET // RADIO & SIM',     badge: '5G SA',   color: '#00F5D4', rows: [['IDENTITY', 'SIM / eSIM ACTIVE'], ['CARRIER', 'NR-5G 3500MHz'], ['IP STACK', 'DUAL-STACK'], ['SIGNAL', '-81 dBm']] },
-        TERM: { title: 'TERM // SHELL BUS',      badge: 'ROOT',    color: '#A855F7', rows: [['SHELL', 'Q-OS SH'], ['KERNEL', 'CUSTOM ROM'], ['DAEMONS', '3 RUNNING'], ['PROMPT', 'READY $_']] }
+      const VOICE_ALIASES = {
+        read: 'RED',
+        blew: 'BLUE',
+        sign: 'CYAN',
+        till: 'TEAL',
+        line: 'LIME',
+        carol: 'CORAL',
+        meant: 'MINT',
+        violent: 'VIOLET'
       };
 
-      const STORAGE_KEY = 'qos_sim_v1';
+      const STORAGE_KEY = 'qos_color_shell_v2';
       const defaultState = {
-        activeApp: 'OFF',
-        hiddenApps: [],
-        vault: [
-          { k: 'SIM Identity', v: 'IMSI-ACTIVE', ok: true },
-          { k: 'ROM Kernel',   v: 'Q-OS CUSTOM', ok: true },
-          { k: 'Voice Bus',    v: 'UNIFIED-ON',  ok: true },
-          { k: 'Backup Node',  v: 'UNSET',       ok: false }
-        ],
-        note: '// Q-OS 10-Year Shell Notes\n- Bottom bar: Repo Strip + Eye\n- Prompt bar + Pencil/Mic Toggle + Go\n',
-        logs: ['[BOOT] Q-OS 10Y Simulation initialized.']
+        activeColor: 'RED',
+        hiddenColors: []
       };
 
       let state = loadState();
-      let activeRepoId = null;
 
       function loadState() {
         try {
           const raw = localStorage.getItem(STORAGE_KEY);
-          return raw ? { ...JSON.parse(JSON.stringify(defaultState)), ...JSON.parse(raw) } : JSON.parse(JSON.stringify(defaultState));
+          if (!raw) return { ...defaultState, hiddenColors: [] };
+          const parsed = JSON.parse(raw);
+          const validNames = new Set(COLORS.map(c => c.name));
+          const activeColor = validNames.has(parsed.activeColor) ? parsed.activeColor : defaultState.activeColor;
+          const hiddenColors = Array.isArray(parsed.hiddenColors)
+            ? parsed.hiddenColors.filter(n => validNames.has(n))
+            : [];
+          return { activeColor, hiddenColors };
         } catch {
-          return JSON.parse(JSON.stringify(defaultState));
+          return { ...defaultState, hiddenColors: [] };
         }
       }
 
@@ -795,414 +403,214 @@
         try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch {}
       }
 
-      function esc(str) {
-        return String(str).replace(/[&<>"']/g, c => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[c]));
-      }
-
-      let toastTimer;
-      function showToast(msg) {
-        const el = document.getElementById('toast');
-        el.textContent = msg;
-        el.style.display = 'block';
-        clearTimeout(toastTimer);
-        toastTimer = setTimeout(() => { el.style.display = 'none'; }, 1800);
-      }
-
-      /* ===== APP SWITCHING, REPO VIEWS & EYE VISIBILITY ===== */
       const viewport = document.getElementById('viewport');
-      const appStrip = document.getElementById('appStrip');
-      const fakeStrip = document.getElementById('fakeStrip');
-            const eyeOverlay = document.getElementById('eyeOverlay');
-            const eyeBtn = document.getElementById('eyeBtn');
-            const eyeGrid = document.getElementById('eyeGrid');
-      
-            var COLOR_MAP = {
-              OFF:  { name: 'RED',     hex: '#FF2A4B', fg: '#FFFFFF' },
-              NOTE: { name: 'BLUE',    hex: '#1E6BFF', fg: '#FFFFFF' },
-              CALC: { name: 'GREEN',   hex: '#00FF85', fg: '#000000' },
-              CLK:  { name: 'CYAN',    hex: '#00F5D4', fg: '#000000' },
-              SYS:  { name: 'PURPLE',  hex: '#A855F7', fg: '#FFFFFF' },
-              LOG:  { name: 'AMBER',   hex: '#F59E0B', fg: '#000000' },
-              PTT:  { name: 'ORANGE',  hex: '#FF6B00', fg: '#000000' },
-              THI:  { name: 'PINK',    hex: '#FF3FA4', fg: '#000000' },
-              Q:    { name: 'YELLOW',  hex: '#FFE600', fg: '#000000' },
-              FFT:  { name: 'TEAL',    hex: '#00B8A9', fg: '#000000' },
-              RTN:  { name: 'LIME',    hex: '#84CC16', fg: '#000000' },
-              TNL:  { name: 'INDIGO',  hex: '#4F46E5', fg: '#FFFFFF' },
-              FFM:  { name: 'CORAL',   hex: '#FF6F61', fg: '#000000' },
-              MIP:  { name: 'GOLD',    hex: '#EAB308', fg: '#000000' },
-              CAM:  { name: 'CRIMSON', hex: '#DC143C', fg: '#FFFFFF' },
-              MAP:  { name: 'MINT',    hex: '#34D399', fg: '#000000' },
-              NET:  { name: 'SKY',     hex: '#38BDF8', fg: '#000000' },
-              TERM: { name: 'VIOLET',  hex: '#7C3AED', fg: '#FFFFFF' }
-            };
-      
-            for (var ci = 0; ci < APPS.length; ci++) {
-              if (COLOR_MAP[APPS[ci].id]) {
-                APPS[ci].label = COLOR_MAP[APPS[ci].id].name;
-              }
-            }
-      
-            function styleAllColorBtns(selectedId) {
-              var allBtns = document.querySelectorAll('#appStrip .app-btn, #fakeStrip .fake-btn');
-              for (var i = 0; i < allBtns.length; i++) {
-                var b = allBtns[i];
-                var key = b.dataset.open || b.dataset.fake;
-                var c = COLOR_MAP[key];
-                if (!c) continue;
-                b.textContent = c.name;
-                if (key === selectedId) {
-                  b.classList.add('active');
-                  b.style.background = c.hex;
-                  b.style.color = c.fg;
-                  b.style.borderColor = '#FFFFFF';
-                } else {
-                  b.classList.remove('active');
-                  b.style.background = '';
-                  b.style.color = c.hex;
-                  b.style.borderColor = c.hex;
-                }
-              }
-            }
-      
-            function applyColorScreen(id) {
-              var c = COLOR_MAP[id];
-              if (!c) return;
-              viewport.style.backgroundColor = c.hex;
-              styleAllColorBtns(id);
-            }
+      const appTrack = document.getElementById('appTrack');
+      const eyeOverlay = document.getElementById('eyeOverlay');
+      const eyeBtn = document.getElementById('eyeBtn');
+      const eyeGrid = document.getElementById('eyeGrid');
+      const promptInput = document.getElementById('promptInput');
+      const inputModeBtn = document.getElementById('inputModeBtn');
+      const goBtn = document.getElementById('goBtn');
 
-      function visibleApps() {
-        return APPS.filter(a => !state.hiddenApps.includes(a.id));
+      function getColor(name) {
+        return COLORS.find(c => c.name === name);
       }
 
-      function clearRepoSelection() {
-        activeRepoId = null;
-        viewport.style.borderColor = '';
-        fakeStrip.querySelectorAll('.fake-btn').forEach(b => {
-          b.classList.remove('active', 'fake-ping');
-        });
+      function resolveColorName(token) {
+        if (!token) return null;
+        const clean = token.trim().toLowerCase();
+        const upper = clean.toUpperCase();
+        if (COLORS.some(c => c.name === upper)) return upper;
+        if (VOICE_ALIASES[clean]) return VOICE_ALIASES[clean];
+        return null;
       }
 
-      function renderDock() {
-        const vis = visibleApps();
-        if (!vis.some(a => a.id === state.activeApp) && vis.length) {
-          state.activeApp = vis[0].id;
+      function visibleColors() {
+        return COLORS.filter(c => !state.hiddenColors.includes(c.name));
+      }
+
+      function flashPromptBorder() {
+        promptInput.classList.add('flash-ok');
+        setTimeout(() => promptInput.classList.remove('flash-ok'), 350);
+      }
+
+      function renderDock(scrollActive = false) {
+        const vis = visibleColors();
+        if (!vis.length) {
+          state.hiddenColors = [];
+        }
+        const finalVis = visibleColors();
+        if (!finalVis.some(c => c.name === state.activeColor)) {
+          state.activeColor = finalVis[0].name;
         }
 
-        appStrip.innerHTML = vis.map(a => `
-          <button class="app-btn ${!activeRepoId && a.id === state.activeApp ? 'active' : ''}" data-open="${a.id}">
-            ${a.label}
-          </button>
-        `).join('');
+        appTrack.innerHTML = finalVis.map(c => {
+          const isActive = c.name === state.activeColor;
+          const style = isActive
+            ? `background:${c.hex};color:${c.fg};border-color:#FFFFFF;`
+            : `color:${c.hex};border-color:${c.hex};`;
+          return `<button type="button" class="color-btn ${isActive ? 'active' : ''}" data-color="${c.name}" style="${style}">${c.name}</button>`;
+        }).join('');
 
-        if (!activeRepoId) {
-          document.querySelectorAll('.app-view').forEach(v => {
-            v.classList.toggle('active', v.dataset.app === state.activeApp);
-          });
+        const activeObj = getColor(state.activeColor) || COLORS[0];
+        viewport.style.backgroundColor = activeObj.hex;
+
+        if (scrollActive) {
+          const activeBtn = appTrack.querySelector(`.color-btn[data-color="${state.activeColor}"]`);
+          if (activeBtn) {
+            activeBtn.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' });
+          }
         }
 
-        document.getElementById('sysVisCount').textContent = `${vis.length} / ${APPS.length}`;
         renderEyeGrid();
         saveState();
       }
 
       function renderEyeGrid() {
-        eyeGrid.innerHTML = APPS.map(a => {
-          const isHidden = state.hiddenApps.includes(a.id);
+        eyeGrid.innerHTML = COLORS.map(c => {
+          const isHidden = state.hiddenColors.includes(c.name);
+          const style = isHidden ? '' : `border-color:${c.hex};color:${c.hex};`;
           return `
-            <div class="eye-toggle ${isHidden ? 'hidden' : 'visible'}" data-toggle="${a.id}">
-              <span>${a.label}</span>
+            <div class="eye-toggle ${isHidden ? 'hidden' : 'visible'}" data-toggle="${c.name}" style="${style}">
+              <span class="eye-pill">
+                <span class="eye-swatch" style="background:${c.hex};"></span>
+                <span>${c.name}</span>
+              </span>
               <span>${isHidden ? 'HIDDEN' : 'ON BAR'}</span>
             </div>
           `;
         }).join('');
       }
 
-      function openApp(id) {
-        const match = APPS.find(a => a.id === id.toUpperCase());
-        if (!match) return false;
-        clearRepoSelection();
-        if (state.hiddenApps.includes(match.id)) {
-          state.hiddenApps = state.hiddenApps.filter(x => x !== match.id);
+      function selectColor(name, scrollActive = true) {
+        const resolved = resolveColorName(name);
+        if (!resolved) return false;
+        if (state.hiddenColors.includes(resolved)) {
+          state.hiddenColors = state.hiddenColors.filter(x => x !== resolved);
         }
-        state.activeApp = match.id;
-                eyeOverlay.classList.remove('open');
-                eyeBtn.classList.remove('active');
-                renderDock();
-                applyColorScreen(match.id);
-                return true;
-      }
-
-      function renderRepoScreen(id) {
-        const meta = REPO_META[id] || {
-          title: `${id} // MODULE`,
-          badge: 'LIVE',
-          color: '#00F5D4',
-          rows: [['MODULE', id], ['STATUS', 'MOUNTED'], ['BUS', 'CONNECTED'], ['MODE', 'STANDBY']]
-        };
-        activeRepoId = id;
-        const rv = document.getElementById('repoView');
-        const rt = document.getElementById('repoTitle');
-        const rb = document.getElementById('repoBadge');
-        const body = document.getElementById('repoBody');
-
+        state.activeColor = resolved;
         eyeOverlay.classList.remove('open');
         eyeBtn.classList.remove('active');
-        viewport.style.borderColor = meta.color;
-        rt.textContent = meta.title;
-        rt.style.color = meta.color;
-        rb.textContent = meta.badge;
-        rb.style.color = meta.color;
-        rb.style.borderColor = meta.color;
-
-        body.innerHTML = meta.rows.map(([k, v]) => `
-          <div class="sys-card" style="border-color:${meta.color};">
-            <span class="sys-k">${esc(k)}</span>
-            <span class="sys-v" style="color:${meta.color};">${esc(v)}</span>
-          </div>
-        `).join('') + `
-          <div style="border:1px solid #FFFFFF;background:#000432;padding:12px;display:flex;flex-direction:column;gap:8px;margin-top:4px;">
-            <div style="display:flex;justify-content:space-between;font-size:11px;color:#8E8E98;">
-              <span>REPO VIEWPORT</span><span id="repoActionState" style="color:${meta.color};">SYNCED // ${esc(id)}</span>
-            </div>
-            <div style="height:4px;background:#232326;width:100%;overflow:hidden;">
-              <div style="height:100%;width:100%;background:${meta.color};"></div>
-            </div>
-            <div style="display:flex;gap:6px;margin-top:4px;">
-              <button type="button" class="repo-act-btn" data-ract="PING" style="flex:1;padding:8px;background:#232326;color:#FFFFFF;border:1px solid ${meta.color};font-family:inherit;font-size:11px;font-weight:700;cursor:pointer;">PING</button>
-              <button type="button" class="repo-act-btn" data-ract="SYNC" style="flex:1;padding:8px;background:#232326;color:#FFFFFF;border:1px solid ${meta.color};font-family:inherit;font-size:11px;font-weight:700;cursor:pointer;">SYNC</button>
-              <button type="button" class="repo-act-btn" data-ract="RESET" style="flex:1;padding:8px;background:#232326;color:#FFFFFF;border:1px solid #FFFFFF;font-family:inherit;font-size:11px;font-weight:700;cursor:pointer;">RESET</button>
-            </div>
-          </div>
-        `;
-
-        document.querySelectorAll('.app-view').forEach(v => v.classList.remove('active'));
-        rv.classList.add('active');
-
-        document.querySelectorAll('#appStrip .app-btn, #fakeStrip .fake-btn').forEach(b => {
-          b.classList.remove('active', 'fake-ping');
-        });
-        const activeBtn = fakeStrip.querySelector(`.fake-btn[data-fake="${id}"]`);
-        if (activeBtn) activeBtn.classList.add('active');
-        showToast(`REPO // ${id}`);
+        renderDock(scrollActive);
+        return true;
       }
 
-      function toggleAppVisibility(id) {
-        const isHidden = state.hiddenApps.includes(id);
-        if (!isHidden && visibleApps().length <= 1) {
-          showToast('KEEP AT LEAST 1 APP VISIBLE');
-          return;
+      function toggleColorVisibility(name) {
+        const isHidden = state.hiddenColors.includes(name);
+        if (!isHidden && visibleColors().length <= 1) return;
+        state.hiddenColors = isHidden
+          ? state.hiddenColors.filter(x => x !== name)
+          : [...state.hiddenColors, name];
+        renderDock(false);
+      }
+
+      /* ===== TOUCH CONTROLS ===== */
+      appTrack.addEventListener('click', e => {
+        const btn = e.target.closest('.color-btn');
+        if (btn && btn.dataset.color) {
+          selectColor(btn.dataset.color, true);
         }
-        state.hiddenApps = isHidden
-          ? state.hiddenApps.filter(x => x !== id)
-          : [...state.hiddenApps, id];
-        renderDock();
-      }
-
-      appStrip.addEventListener('click', e => {
-        const btn = e.target.closest('[data-open]');
-        if (btn) openApp(btn.dataset.open);
-      });
-
-      fakeStrip.addEventListener('click', e => {
-        const btn = e.target.closest('.fake-btn');
-        if (btn) renderRepoScreen(btn.dataset.fake);
-      });
-
-      document.getElementById('repoBody').addEventListener('click', e => {
-        const act = e.target.closest('.repo-act-btn');
-        if (!act || !activeRepoId) return;
-        const actName = act.dataset.ract || 'OK';
-        const nowTs = new Date().toTimeString().slice(0, 8);
-        const st = document.getElementById('repoActionState');
-        if (st) st.textContent = `${actName} OK // ${nowTs}`;
-        showToast(`${activeRepoId} :: ${actName} OK`);
       });
 
       eyeBtn.addEventListener('click', () => {
-              const open = eyeOverlay.classList.toggle('open');
-              eyeBtn.classList.toggle('active', open);
-            });
-      
-            document.getElementById('eyeClose').addEventListener('click', () => {
-              eyeOverlay.classList.remove('open');
-              eyeBtn.classList.remove('active');
-            });
-      
-            fakeStrip.addEventListener('click', function (e) {
-              var btn = e.target.closest('.fake-btn');
-              if (btn && btn.dataset && btn.dataset.fake) {
-                applyColorScreen(btn.dataset.fake);
-              }
-            });
-      
-            eyeGrid.addEventListener('click', function () {
-              setTimeout(function () {
-                applyColorScreen(activeRepoId || state.activeApp);
-              }, 0);
-            });
-      
-            var eyeShowAllEl = document.getElementById('eyeShowAll');
-            if (eyeShowAllEl) {
-              eyeShowAllEl.addEventListener('click', function () {
-                setTimeout(function () {
-                  applyColorScreen(activeRepoId || state.activeApp);
-                }, 0);
-              });
-            }
-      
-            setTimeout(function () {
-              applyColorScreen(activeRepoId || state.activeApp);
-            }, 0);
+        const open = eyeOverlay.classList.toggle('open');
+        eyeBtn.classList.toggle('active', open);
+      });
+
+      document.getElementById('eyeClose').addEventListener('click', () => {
+        eyeOverlay.classList.remove('open');
+        eyeBtn.classList.remove('active');
+      });
 
       document.getElementById('eyeShowAll').addEventListener('click', () => {
-        state.hiddenApps = [];
-        renderDock();
-        showToast('ALL APPS RESTORED');
+        state.hiddenColors = [];
+        renderDock(false);
       });
 
       eyeGrid.addEventListener('click', e => {
         const row = e.target.closest('[data-toggle]');
-        if (row) toggleAppVisibility(row.dataset.toggle);
-      });
-
-      /* ===== APP 1: OFF VAULT ===== */
-      const vaultList = document.getElementById('vaultList');
-      function renderVault() {
-        vaultList.innerHTML = state.vault.map((item, i) => `
-          <div class="vault-row ${item.ok ? 'ok' : 'bad'}">
-            <div class="v-key">${esc(item.k)}</div>
-            <div class="v-status" data-vidx="${i}" title="Toggle status">${item.ok ? '✓' : '✕'}</div>
-            <div class="v-val">${esc(item.v)}</div>
-          </div>
-        `).join('');
-      }
-
-      vaultList.addEventListener('click', e => {
-        const st = e.target.closest('[data-vidx]');
-        if (!st) return;
-        const i = Number(st.dataset.vidx);
-        state.vault[i].ok = !state.vault[i].ok;
-        saveState();
-        renderVault();
-      });
-
-      document.getElementById('vAddBtn').addEventListener('click', () => {
-        const k = document.getElementById('vKeyIn').value.trim();
-        const v = document.getElementById('vValIn').value.trim();
-        if (!k) return;
-        state.vault.push({ k, v: v || '---', ok: Boolean(v) });
-        document.getElementById('vKeyIn').value = '';
-        document.getElementById('vValIn').value = '';
-        saveState();
-        renderVault();
-      });
-
-      /* ===== APP 2: NOTE ===== */
-      const noteArea = document.getElementById('noteArea');
-      noteArea.value = state.note;
-      noteArea.addEventListener('input', () => {
-        state.note = noteArea.value;
-        saveState();
-      });
-
-      /* ===== APP 3: CALC ===== */
-      const calcDisplay = document.getElementById('calcDisplay');
-      const calcKeys = ['7','8','9','/','4','5','6','*','1','2','3','-','C','0','.','+','(',')','←','='];
-      let calcExpr = '';
-
-      document.getElementById('calcGrid').innerHTML = calcKeys.map(k => {
-        const cls = k === '=' ? 'eq' : k === 'C' ? 'clr' : '/+-*()←'.includes(k) ? 'op' : '';
-        return `<button class="calc-btn ${cls}" data-ck="${k}">${k}</button>`;
-      }).join('');
-
-      function evalCalc(expr) {
-        if (!/^[0-9+\-*/().\s%]+$/.test(expr)) return 'ERR';
-        try {
-          const out = Function(`"use strict"; return (${expr})`)();
-          return Number.isFinite(out) ? String(out) : 'ERR';
-        } catch {
-          return 'ERR';
-        }
-      }
-
-      document.getElementById('calcGrid').addEventListener('click', e => {
-        const btn = e.target.closest('[data-ck]');
-        if (!btn) return;
-        const k = btn.dataset.ck;
-        if (k === 'C') calcExpr = '';
-        else if (k === '←') calcExpr = calcExpr.slice(0, -1);
-        else if (k === '=') calcExpr = evalCalc(calcExpr);
-        else calcExpr += k;
-        calcDisplay.textContent = calcExpr || '0';
-      });
-
-      /* ===== APP 4: CLK + STOPWATCH ===== */
-      function tickClock() {
-        const now = new Date();
-        document.getElementById('clockTime').textContent = now.toTimeString().slice(0, 8);
-        document.getElementById('clockDate').textContent = now.toDateString().toUpperCase();
-      }
-      tickClock();
-      setInterval(tickClock, 1000);
-
-      let swRunning = false, swMs = 0, swInt = null;
-      const swVal = document.getElementById('swVal');
-      const swToggle = document.getElementById('swToggle');
-
-      function fmtSw(ms) {
-        const m = String(Math.floor(ms / 60000)).padStart(2, '0');
-        const s = String(Math.floor((ms % 60000) / 1000)).padStart(2, '0');
-        const d = Math.floor((ms % 1000) / 100);
-        return `${m}:${s}.${d}`;
-      }
-
-      swToggle.addEventListener('click', () => {
-        swRunning = !swRunning;
-        swToggle.textContent = swRunning ? 'PAUSE' : 'START';
-        if (swRunning) {
-          swInt = setInterval(() => { swMs += 100; swVal.textContent = fmtSw(swMs); }, 100);
-        } else {
-          clearInterval(swInt);
+        if (row && row.dataset.toggle) {
+          toggleColorVisibility(row.dataset.toggle);
         }
       });
 
-      document.getElementById('swReset').addEventListener('click', () => {
-        swRunning = false;
-        clearInterval(swInt);
-        swMs = 0;
-        swVal.textContent = '00:00.0';
-        swToggle.textContent = 'START';
-      });
+      /* ===== COMMAND / LABEL PARSER (TOUCH, TYPED & SPOKEN) ===== */
+      function executeLabelOrCommand(raw) {
+        const cleaned = raw.replace(/[^\w\s]/g, ' ').trim().replace(/\s+/g, ' ');
+        if (!cleaned) return false;
+        const lower = cleaned.toLowerCase();
+        const words = lower.split(' ');
 
-      /* ===== APP 6: LOG ===== */
-      const logList = document.getElementById('logList');
-      function addLog(msg) {
-        const ts = new Date().toTimeString().slice(0, 8);
-        state.logs.unshift(`[${ts}] ${msg}`);
-        if (state.logs.length > 50) state.logs.pop();
-        saveState();
-        renderLogs();
+        // Direct single-word color label (e.g., "red", "cyan", "violet")
+        if (words.length === 1) {
+          const direct = resolveColorName(words[0]);
+          if (direct) {
+            selectColor(direct, true);
+            return true;
+          }
+          if (words[0] === 'eye') {
+            eyeBtn.click();
+            return true;
+          }
+        }
+
+        // Eye controls
+        if (lower === 'open eye' || lower === 'show eye' || lower === 'toggle eye') {
+          eyeOverlay.classList.add('open');
+          eyeBtn.classList.add('active');
+          return true;
+        }
+        if (lower === 'close eye' || lower === 'hide eye' || lower === 'done') {
+          eyeOverlay.classList.remove('open');
+          eyeBtn.classList.remove('active');
+          return true;
+        }
+        if (lower === 'show all' || lower === 'restore all' || lower === 'unhide all') {
+          state.hiddenColors = [];
+          renderDock(false);
+          return true;
+        }
+
+        // Hide / Show / Switch / Open commands
+        const hideMatch = lower.match(/^hide\s+(\w+)$/);
+        if (hideMatch) {
+          const target = resolveColorName(hideMatch[1]);
+          if (target) {
+            if (!state.hiddenColors.includes(target)) toggleColorVisibility(target);
+            return true;
+          }
+        }
+
+        const showMatch = lower.match(/^(?:show|unhide)\s+(\w+)$/);
+        if (showMatch) {
+          const target = resolveColorName(showMatch[1]);
+          if (target) {
+            selectColor(target, true);
+            return true;
+          }
+        }
+
+        const switchMatch = lower.match(/^(?:open|switch(?:\s+to)?|go(?:\s+to)?|select|toggle|set|color)\s+(\w+)$/);
+        if (switchMatch) {
+          const target = resolveColorName(switchMatch[1]);
+          if (target) {
+            selectColor(target, true);
+            return true;
+          }
+        }
+
+        return false;
       }
-      function renderLogs() {
-        logList.innerHTML = state.logs.map(l => `<div class="log-item">${esc(l)}</div>`).join('');
-      }
 
-      /* ===== PENCIL (KEYBOARD) / MIC (VOICE) PROMPT TOGGLE ===== */
-      const promptInput = document.getElementById('promptInput');
-      const inputModeBtn = document.getElementById('inputModeBtn');
-      const statusDot = document.getElementById('statusDot');
-      const sysInputMode = document.getElementById('sysInputMode');
-      const goBtn = document.getElementById('goBtn');
-
+      /* ===== PENCIL (KEYBOARD) / MIC (VOICE) TOGGLE ===== */
       const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
       let inputMode = 'keyboard'; // 'keyboard' (pencil) | 'voice' (mic)
       let recognition = null;
       let baseTranscript = '';
+      let lastVoiceCmd = '';
+      let lastVoiceTime = 0;
 
       function stopVoiceCapture() {
-        statusDot.classList.remove('listening');
         if (recognition) {
           try { recognition.onend = null; recognition.stop(); } catch {}
           recognition = null;
@@ -1211,7 +619,7 @@
 
       function startVoiceCapture() {
         if (!SpeechRec) {
-          showToast('VOICE MODE ON (NO BROWSER STT)');
+          promptInput.placeholder = 'Voice STT unsupported in browser';
           return;
         }
         stopVoiceCapture();
@@ -1221,10 +629,6 @@
         recognition.interimResults = true;
         recognition.lang = navigator.language || 'en-US';
 
-        recognition.onstart = () => {
-          statusDot.classList.add('listening');
-        };
-
         recognition.onresult = e => {
           let finalChunk = '';
           let interimChunk = '';
@@ -1233,21 +637,43 @@
             if (e.results[i].isFinal) finalChunk += text;
             else interimChunk += text;
           }
+
+          const latestPhrase = (finalChunk || interimChunk).trim();
+          const now = Date.now();
+          const normalized = latestPhrase.toLowerCase().replace(/[^\w\s]/g, ' ').trim();
+
+          // Instant hands-free toggle when user speaks a color label or dock command
+          if (normalized && (normalized !== lastVoiceCmd || now - lastVoiceTime > 900)) {
+            if (executeLabelOrCommand(latestPhrase)) {
+              lastVoiceCmd = normalized;
+              lastVoiceTime = now;
+              baseTranscript = '';
+              promptInput.value = '';
+              flashPromptBorder();
+              return;
+            }
+          }
+
+          // Otherwise stream spoken text into the prompt bar
           if (finalChunk) {
-            baseTranscript = (baseTranscript ? baseTranscript + ' ' : '') + finalChunk.trim();
+            const trimmedFinal = finalChunk.trim();
+            const normFinal = trimmedFinal.toLowerCase().replace(/[^\w\s]/g, ' ').trim();
+            if (normFinal === lastVoiceCmd && now - lastVoiceTime <= 1200) {
+              return;
+            }
+            baseTranscript = (baseTranscript ? baseTranscript + ' ' : '') + trimmedFinal;
           }
           promptInput.value = [baseTranscript, interimChunk.trim()].filter(Boolean).join(' ');
         };
 
         recognition.onerror = e => {
           if (e.error === 'not-allowed' || e.error === 'service-not-allowed') {
-            showToast('MIC PERMISSION DENIED');
             setInputMode('keyboard', false);
+            promptInput.placeholder = 'Mic permission denied';
           }
         };
 
         recognition.onend = () => {
-          statusDot.classList.remove('listening');
           if (inputMode === 'voice') {
             try { recognition.start(); } catch {}
           }
@@ -1255,9 +681,7 @@
 
         try {
           recognition.start();
-        } catch {
-          showToast('VOICE ENGINE BUSY');
-        }
+        } catch {}
       }
 
       function setInputMode(mode, focusInput = true) {
@@ -1267,19 +691,14 @@
         inputModeBtn.classList.toggle('voice-mode', isVoice);
         promptInput.classList.toggle('voice-active', isVoice);
         promptInput.setAttribute('inputmode', isVoice ? 'none' : 'text');
-        promptInput.placeholder = isVoice ? 'Listening... speak prompt' : 'Type prompt...';
-        if (sysInputMode) {
-          sysInputMode.textContent = isVoice ? 'VOICE (MIC LIVE)' : 'KEYBOARD (PENCIL)';
-        }
+        promptInput.placeholder = isVoice ? 'Listening... say color or prompt' : 'Type color or prompt...';
 
         if (isVoice) {
           promptInput.blur();
           startVoiceCapture();
-          showToast('MIC MODE // SPEAK PROMPT');
         } else {
           stopVoiceCapture();
           if (focusInput) promptInput.focus();
-          showToast('PENCIL MODE // KEYBOARD');
         }
       }
 
@@ -1287,76 +706,22 @@
         setInputMode(inputMode === 'keyboard' ? 'voice' : 'keyboard', true);
       });
 
-      /* ===== UNIVERSAL PROMPT DISPATCHER ===== */
+      /* ===== GO / ENTER PROMPT DISPATCH ===== */
       function dispatchPrompt() {
         const raw = promptInput.value.trim();
         if (!raw) return;
         promptInput.value = '';
         baseTranscript = '';
-        const ctx = activeRepoId || state.activeApp;
-        addLog(`(${ctx}) > ${raw}`);
 
-        const parts = raw.split(/\s+/);
-        const cmd = parts[0].toLowerCase();
-        const arg = (parts[1] || '').toUpperCase();
-
-        if (cmd === 'open' && openApp(arg)) {
-          showToast(`OPENED ${arg}`);
-          return;
-        }
-        if (cmd === 'open' && REPO_META[arg]) {
-          renderRepoScreen(arg);
-          return;
-        }
-        if (cmd === 'hide' && APPS.some(a => a.id === arg)) {
-          if (!state.hiddenApps.includes(arg)) toggleAppVisibility(arg);
-          showToast(`HIDDEN ${arg}`);
-          return;
-        }
-        if (cmd === 'show') {
-          if (arg === 'ALL') {
-            state.hiddenApps = [];
-            renderDock();
-            showToast('ALL APPS SHOWN');
-            return;
-          }
-          if (APPS.some(a => a.id === arg)) {
-            state.hiddenApps = state.hiddenApps.filter(x => x !== arg);
-            renderDock();
-            showToast(`SHOWN ${arg}`);
-            return;
-          }
-        }
-        if (cmd === 'eye') {
-          eyeBtn.click();
+        if (executeLabelOrCommand(raw)) {
+          flashPromptBorder();
           return;
         }
 
-        if (!activeRepoId && state.activeApp === 'OFF' && raw.includes(':')) {
-          const [k, ...rest] = raw.split(':');
-          const v = rest.join(':').trim();
-          state.vault.push({ k: k.trim(), v: v || '---', ok: Boolean(v) });
-          saveState();
-          renderVault();
-          showToast(`ADDED: ${k.trim()}`);
-          return;
-        }
-        if (!activeRepoId && state.activeApp === 'NOTE') {
-          state.note += (state.note.endsWith('\n') || !state.note ? '' : '\n') + raw + '\n';
-          noteArea.value = state.note;
-          saveState();
-          showToast('APPENDED TO NOTE');
-          return;
-        }
-        if (!activeRepoId && state.activeApp === 'CALC') {
-          const res = evalCalc(raw);
-          calcExpr = res;
-          calcDisplay.textContent = res;
-          showToast(`RESULT: ${res}`);
-          return;
-        }
-
-        showToast(`DISPATCHED -> ${ctx}`);
+        window.dispatchEvent(new CustomEvent('qos:prompt', {
+          detail: { activeColor: state.activeColor, prompt: raw }
+        }));
+        flashPromptBorder();
       }
 
       goBtn.addEventListener('click', dispatchPrompt);
@@ -1365,9 +730,7 @@
       });
 
       /* ===== INIT ===== */
-      renderVault();
-      renderLogs();
-      renderDock();
+      renderDock(false);
     })();
   </script>
 </body>
